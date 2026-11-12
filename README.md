@@ -4,7 +4,7 @@
 
 Type a secret word. A Pollinations model draws an ordinary picture that hides it. Send the picture to anyone. To read the word back, hand the picture code to a fresh model that never saw the word and ask what is hidden.
 
-**Live app:** https://dextheking1.github.io/hide-in-plain-sight/
+**Live app:** https://benjaminkincses.github.io/hide-in-plain-sight/
 
 ![The example picture in the app. It hides the word HELLO: house, elephant, lion, lamp, owl.](docs/screenshot.jpg)
 
