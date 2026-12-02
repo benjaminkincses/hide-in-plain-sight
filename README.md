@@ -25,12 +25,12 @@ It is a toy lock, not encryption. Anyone who suspects a hidden word and reads th
 
 Every model call runs on the visitor's own Pollinations account (Bring Your Own Pollen):
 
-- Paste your own API key (`sk_...` from [enter.pollinations.ai/keys](https://enter.pollinations.ai/keys)). Stored only in the browser's localStorage, sent only to gen.pollinations.ai.
-- Or connect with an app key (`pk_...`): the app runs the OAuth code flow with PKCE from the Pollinations BYOP guide, with a budget and expiry you approve. That key lives in session storage only.
+- One click connect: the `<polli-connect>` button on the page. No app key needed. Pollinations issues a scoped key for the app, with a budget and expiry the visitor approves. That key lives in session storage only.
+- Or paste your own API key (`sk_...` from [enter.pollinations.ai/keys](https://enter.pollinations.ai/keys)). Stored only in the browser's localStorage, sent only to gen.pollinations.ai.
 
 No key? Tick demo mode. A tiny built-in illustrator draws simpler pictures locally, and the example picture on the page hides HELLO with no key and no Pollen at all.
 
-Model notes: premium models (Claude Fable, Sonnet) need paid Pollen on the account. If a balance does not cover the picked model, the app says so and suggests GPT-5.4 Nano, which runs on any balance.
+Model notes: the default is GPT-5.4 Nano, free, it runs on any Pollen balance. Premium models (Claude Fable, Sonnet) need paid Pollen on the account. If a balance does not cover the picked model, the app says so and suggests GPT-5.4 Nano.
 
 ## Run it
 
