@@ -6,6 +6,7 @@
 <title>Hide in Plain Sight - secrets drawn in the open</title>
 <meta name="description" content="Type a secret word. A Pollinations model draws an ordinary picture that hides it. Send the picture to anyone; only a fresh model call, or a sharp eye, can read it back.">
 <link rel="stylesheet" href="style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
 </head>
 <body>
 <header class="top">
@@ -45,22 +46,21 @@
     </div>
     <p>Every model call runs on your own Pollinations account. Two ways to connect:</p>
     <ol class="steps">
+      <li><strong>One click connect.</strong> Use the Connect button below. No key of your own needed: Pollinations issues a scoped key for this app, with a budget and an expiry you approve. That key stays in session storage only.</li>
       <li><strong>Paste your key.</strong> Get one at <a href="https://enter.pollinations.ai/keys" target="_blank" rel="noopener">enter.pollinations.ai/keys</a> and paste it below. It is stored only in this browser (localStorage), sent only to gen.pollinations.ai, and you can wipe it any time.</li>
-      <li><strong>One click connect.</strong> If you have an app key (<code>pk_...</code>, created under Apps on the same page), paste it too and use the connect button. Pollinations then issues a scoped key for this app, with a budget and an expiry you approve. That key stays in session storage only.</li>
     </ol>
+    <div class="row">
+      <polli-connect budget="10" expiry="7" models="text"></polli-connect>
+      <span class="result" id="keyResult" aria-live="polite"></span>
+    </div>
     <div class="grid2">
       <label>Your API key (<code>sk_...</code>)
         <input type="password" id="apiKeyInput" autocomplete="off" placeholder="sk_...">
       </label>
-      <label>App key (optional, <code>pk_...</code>)
-        <input type="text" id="appKeyInput" autocomplete="off" placeholder="pk_...">
-      </label>
     </div>
     <div class="row">
       <button type="button" id="saveKeyBtn" class="primary">Save key in this browser</button>
-      <button type="button" id="connectBtn">Connect with Pollinations</button>
       <button type="button" id="wipeKeyBtn" class="ghost">Wipe keys</button>
-      <span class="result" id="keyResult" aria-live="polite"></span>
     </div>
     <label class="check"><input type="checkbox" id="demoMode"> Demo mode: draw with the tiny built-in illustrator instead of a model. Free, instant, and the pictures are simpler.</label>
   </section>
@@ -83,10 +83,10 @@
       </label>
       <label class="model-field" id="modelField">Model
         <select id="modelSelect">
-          <option value="anthropic/claude-fable-5.1">Claude Fable 5.1 (from the post)</option>
+          <option value="openai/gpt-5.4-nano" selected>GPT-5.4 Nano (default, free)</option>
+          <option value="anthropic/claude-fable-5.1">Claude Fable 5.1 (from the post, paid Pollen)</option>
           <option value="anthropic/claude-sonnet-5.5">Claude Sonnet 5.5</option>
           <option value="google/gemini-4-argon">Gemini 4 Argon</option>
-          <option value="openai/gpt-5.4-nano">GPT-5.4 Nano (cheapest)</option>
         </select>
       </label>
     </div>
