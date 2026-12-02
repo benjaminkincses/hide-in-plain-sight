@@ -56,6 +56,7 @@ h3 { font-size: 1rem; margin: 1rem 0 0.5rem; }
 .stagehint { color: var(--muted); }
 .hint { color: var(--muted); font-size: 0.94rem; }
 .row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.7rem; }
+polli-connect { display: inline-block; }
 button {
   font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line);
   background: #fff; color: var(--ink); padding: 0.45rem 0.9rem;
