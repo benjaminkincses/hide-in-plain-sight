@@ -5,11 +5,8 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var LS_KEY = 'hips_api_key';
-  var LS_APP = 'hips_app_key';
   var LS_SAVED = 'hips_saved';
   var SS_TOKEN = 'hips_oauth_key';
-  var SS_VERIFIER = 'hips_pkce_verifier';
-  var SS_STATE = 'hips_pkce_state';
 
   var currentPicture = null;
 
@@ -18,10 +15,6 @@
   function getKey() {
     return sessionStorage.getItem(SS_TOKEN) || localStorage.getItem(LS_KEY) || '';
   }
-  function getAppKey() {
-    return ($('appKeyInput').value || localStorage.getItem(LS_APP) || '').trim();
-  }
-
   function refreshKeyState(extra) {
     var el = $('keyState');
     var hasSession = !!sessionStorage.getItem(SS_TOKEN);
@@ -42,98 +35,25 @@
 
   function saveKeys() {
     var k = $('apiKeyInput').value.trim();
-    var a = $('appKeyInput').value.trim();
     if (k) localStorage.setItem(LS_KEY, k); else localStorage.removeItem(LS_KEY);
-    if (a) localStorage.setItem(LS_APP, a); else localStorage.removeItem(LS_APP);
-    refreshKeyState(k || a ? 'Saved. Keys never leave this browser except to gen.pollinations.ai.' : 'Nothing to save.');
+    refreshKeyState(k ? 'Saved. Keys never leave this browser except to gen.pollinations.ai.' : 'Nothing to save.');
   }
 
   function wipeKeys() {
     localStorage.removeItem(LS_KEY);
-    localStorage.removeItem(LS_APP);
     sessionStorage.removeItem(SS_TOKEN);
     $('apiKeyInput').value = '';
-    $('appKeyInput').value = '';
     refreshKeyState('Keys wiped from this browser.');
   }
 
-  /* ---------------- BYOP connect (OAuth code flow with PKCE) ---------------- */
+  /* ---------------- keyless connect (<polli-connect> drop-in) ---------------- */
 
-  function base64url(bytes) {
-    var bin = '';
-    bytes.forEach(function (b) { bin += String.fromCharCode(b); });
-    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  }
-  function randomString(len) {
-    var arr = new Uint8Array(len);
-    crypto.getRandomValues(arr);
-    return base64url(arr);
-  }
-
-  function startConnect() {
-    var appKey = getAppKey();
-    if (!appKey) {
-      $('keyResult').textContent = 'Add an app key (pk_...) first, or just paste your own API key.';
-      return;
-    }
-    localStorage.setItem(LS_APP, appKey);
-    var verifier = randomString(48);
-    var state = randomString(18);
-    sessionStorage.setItem(SS_VERIFIER, verifier);
-    sessionStorage.setItem(SS_STATE, state);
-    crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)).then(function (hash) {
-      var params = new URLSearchParams({
-        response_type: 'code',
-        client_id: appKey,
-        redirect_uri: location.origin + location.pathname,
-        scope: 'usage',
-        models: 'text',
-        budget: '10',
-        expiry: '7',
-        state: state,
-        code_challenge: base64url(new Uint8Array(hash)),
-        code_challenge_method: 'S256'
-      });
-      location.href = 'https://enter.pollinations.ai/authorize?' + params.toString();
-    });
-  }
-
-  function handleOAuthCallback() {
-    var params = new URLSearchParams(location.search);
-    var code = params.get('code');
-    if (!code) return;
-    var state = params.get('state');
-    var savedState = sessionStorage.getItem(SS_STATE);
-    var verifier = sessionStorage.getItem(SS_VERIFIER);
-    history.replaceState(null, '', location.pathname);
-    if (!verifier || state !== savedState) {
-      refreshKeyState('Connect failed: state mismatch. Try again.');
-      return;
-    }
-    var appKey = localStorage.getItem(LS_APP) || '';
-    fetch('https://enter.pollinations.ai/api/oauth/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        grant_type: 'authorization_code',
-        code: code,
-        client_id: appKey,
-        redirect_uri: location.origin + location.pathname,
-        code_verifier: verifier
-      })
-    }).then(function (res) { return res.json(); }).then(function (data) {
-      if (data && data.access_token) {
-        sessionStorage.setItem(SS_TOKEN, data.access_token);
-        refreshKeyState('Connected with Pollinations. The key lives in this tab only.');
-      } else {
-        refreshKeyState('Connect failed: ' + ((data && (data.error_description || data.error)) || 'unknown error'));
-      }
-    }).catch(function () {
-      refreshKeyState('Connect failed: network error.');
-    }).finally(function () {
-      sessionStorage.removeItem(SS_VERIFIER);
-      sessionStorage.removeItem(SS_STATE);
-    });
+  function syncPolliConnect() {
+    var el = document.querySelector('polli-connect');
+    if (!el || typeof el.apiKey === 'undefined') return;
+    if (el.apiKey) sessionStorage.setItem(SS_TOKEN, el.apiKey);
+    else sessionStorage.removeItem(SS_TOKEN);
+    refreshKeyState();
   }
 
   /* ---------------- model calls ---------------- */
@@ -210,7 +130,7 @@
     }
     var key = getKey();
     if (!key) {
-      status.textContent = 'No key yet. Paste your Pollinations key above, or tick demo mode.';
+      status.textContent = 'No key yet. Connect with Pollinations above, or tick demo mode.';
       btn.disabled = false;
       return;
     }
@@ -359,7 +279,7 @@
       return;
     }
     var key = getKey();
-    if (!key) { status.textContent = 'No key yet. Paste your Pollinations key above, or use the local demo reader.'; return; }
+    if (!key) { status.textContent = 'No key yet. Connect with Pollinations above, or use the local demo reader.'; return; }
     var model = $('modelSelect').value;
     var btn = $('revealBtn');
     btn.disabled = true;
@@ -395,16 +315,16 @@
 
   function init() {
     var savedKey = localStorage.getItem(LS_KEY);
-    var savedApp = localStorage.getItem(LS_APP);
     if (savedKey) $('apiKeyInput').value = savedKey;
-    if (savedApp) $('appKeyInput').value = savedApp;
-    handleOAuthCallback();
+    var connectEl = document.querySelector('polli-connect');
+    if (connectEl) connectEl.addEventListener('change', syncPolliConnect);
+    syncPolliConnect();
+    window.addEventListener('load', syncPolliConnect);
     refreshKeyState();
     syncDemoMode();
     $('demoMode').addEventListener('change', syncDemoMode);
     $('saveKeyBtn').addEventListener('click', saveKeys);
     $('wipeKeyBtn').addEventListener('click', wipeKeys);
-    $('connectBtn').addEventListener('click', startConnect);
     $('hideBtn').addEventListener('click', doHide);
     $('downloadBtn').addEventListener('click', downloadSvg);
     $('copyBtn').addEventListener('click', copySvg);
