@@ -8,7 +8,7 @@
   'use strict';
 
   var API_URL = 'https://gen.pollinations.ai/v1/chat/completions';
-  var DEFAULT_MODEL = 'anthropic/claude-fable-5.1';
+  var DEFAULT_MODEL = 'openai/gpt-5.4-nano';
 
   var OBJECT_IDEAS = {
     A: ['apple', 'anchor', 'acorn'],
