@@ -44,23 +44,13 @@
       <h2>Your Pollen pays, not ours</h2>
       <span class="pill">Bring your own Pollen</span>
     </div>
-    <p>Every model call runs on your own Pollinations account. Two ways to connect:</p>
-    <ol class="steps">
-      <li><strong>One click connect.</strong> Use the Connect button below. No key of your own needed: Pollinations issues a scoped key for this app, with a budget and an expiry you approve. That key stays in session storage only.</li>
-      <li><strong>Paste your key.</strong> Get one at <a href="https://enter.pollinations.ai/keys" target="_blank" rel="noopener">enter.pollinations.ai/keys</a> and paste it below. It is stored only in this browser (localStorage), sent only to gen.pollinations.ai, and you can wipe it any time.</li>
-    </ol>
+    <p>Every model call runs on your own Pollinations account. Connect with one click below. No key of your own needed: Pollinations issues a scoped key for this app, with a budget and an expiry you approve. That key stays in session storage only.</p>
     <div class="row">
       <polli-connect budget="10" expiry="7" models="text"></polli-connect>
       <span class="result" id="keyResult" aria-live="polite"></span>
     </div>
-    <div class="grid2">
-      <label>Your API key (<code>sk_...</code>)
-        <input type="password" id="apiKeyInput" autocomplete="off" placeholder="sk_...">
-      </label>
-    </div>
     <div class="row">
-      <button type="button" id="saveKeyBtn" class="primary">Save key in this browser</button>
-      <button type="button" id="wipeKeyBtn" class="ghost">Wipe keys</button>
+      <button type="button" id="wipeKeyBtn" class="ghost">Disconnect</button>
     </div>
     <label class="check"><input type="checkbox" id="demoMode"> Demo mode: draw with the tiny built-in illustrator instead of a model. Free, instant, and the pictures are simpler.</label>
   </section>
@@ -85,8 +75,8 @@
         <select id="modelSelect">
           <option value="openai/gpt-5.4-nano" selected>GPT-5.4 Nano (default, free)</option>
           <option value="anthropic/claude-fable-5.1">Claude Fable 5.1 (from the post, paid Pollen)</option>
-          <option value="anthropic/claude-sonnet-5.5">Claude Sonnet 5.5</option>
-          <option value="google/gemini-4-argon">Gemini 4 Argon</option>
+          <option value="anthropic/claude-sonnet-5.5">Claude Sonnet 5.5 (paid Pollen)</option>
+          <option value="google/gemini-4-argon">Gemini 4 Argon (paid Pollen)</option>
         </select>
       </label>
     </div>
@@ -136,7 +126,7 @@
 
 <footer>
   <a href="https://pollinations.ai/?ref=badge"><img src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg" alt="Made with pollinations.ai" height="28"></a>
-  <p>Built on <a href="https://gen.pollinations.ai">gen.pollinations.ai</a>. Keys stay in your browser. Pictures are drawn by Pollinations models with your own Pollen. Source: <a href="https://github.com/Dextheking1/hide-in-plain-sight">github.com/Dextheking1/hide-in-plain-sight</a></p>
+  <p>Built on <a href="https://gen.pollinations.ai">gen.pollinations.ai</a>. Your sign-in stays in this browser tab only. Pictures are drawn by Pollinations models with your own Pollen. Source: <a href="https://github.com/Dextheking1/hide-in-plain-sight">github.com/Dextheking1/hide-in-plain-sight</a></p>
 </footer>
 
 <script src="logic.js"></script>
