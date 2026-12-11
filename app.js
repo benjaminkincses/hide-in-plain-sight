@@ -4,7 +4,6 @@
   var H = window.HIPS;
   var $ = function (id) { return document.getElementById(id); };
 
-  var LS_KEY = 'hips_api_key';
   var LS_SAVED = 'hips_saved';
   var SS_TOKEN = 'hips_oauth_key';
 
@@ -13,14 +12,12 @@
   /* ---------------- keys ---------------- */
 
   function getKey() {
-    return sessionStorage.getItem(SS_TOKEN) || localStorage.getItem(LS_KEY) || '';
+    return sessionStorage.getItem(SS_TOKEN) || '';
   }
   function refreshKeyState(extra) {
     var el = $('keyState');
     var hasSession = !!sessionStorage.getItem(SS_TOKEN);
-    var hasLocal = !!localStorage.getItem(LS_KEY);
     if (hasSession) { el.textContent = 'Connected with Pollinations (this tab)'; el.classList.add('on'); }
-    else if (hasLocal) { el.textContent = 'Connected: your key, this browser'; el.classList.add('on'); }
     else { el.textContent = 'No key connected'; el.classList.remove('on'); }
     if (extra) { $('keyResult').textContent = extra; }
   }
@@ -33,17 +30,9 @@
     $('modelField').classList.toggle('is-disabled', demo);
   }
 
-  function saveKeys() {
-    var k = $('apiKeyInput').value.trim();
-    if (k) localStorage.setItem(LS_KEY, k); else localStorage.removeItem(LS_KEY);
-    refreshKeyState(k ? 'Saved. Keys never leave this browser except to gen.pollinations.ai.' : 'Nothing to save.');
-  }
-
   function wipeKeys() {
-    localStorage.removeItem(LS_KEY);
     sessionStorage.removeItem(SS_TOKEN);
-    $('apiKeyInput').value = '';
-    refreshKeyState('Keys wiped from this browser.');
+    refreshKeyState('Disconnected. The Pollinations key for this tab is gone.');
   }
 
   /* ---------------- keyless connect (<polli-connect> drop-in) ---------------- */
@@ -314,8 +303,6 @@
   /* ---------------- init ---------------- */
 
   function init() {
-    var savedKey = localStorage.getItem(LS_KEY);
-    if (savedKey) $('apiKeyInput').value = savedKey;
     var connectEl = document.querySelector('polli-connect');
     if (connectEl) connectEl.addEventListener('change', syncPolliConnect);
     syncPolliConnect();
@@ -323,7 +310,6 @@
     refreshKeyState();
     syncDemoMode();
     $('demoMode').addEventListener('change', syncDemoMode);
-    $('saveKeyBtn').addEventListener('click', saveKeys);
     $('wipeKeyBtn').addEventListener('click', wipeKeys);
     $('hideBtn').addEventListener('click', doHide);
     $('downloadBtn').addEventListener('click', downloadSvg);
